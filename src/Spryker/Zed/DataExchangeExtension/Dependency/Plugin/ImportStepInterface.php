@@ -28,7 +28,8 @@ use Generated\Shared\Transfer\ImportStepResponseTransfer;
  * - There is no per-run setup or tear-down hook on a step. Use `ImportPreProcessorPluginInterface` and
  *   `ImportPostProcessorPluginInterface` for work that runs once per run.
  * - Steps must be stateless and idempotent across batches: no state from a previous batch or from another step,
- *   and processing the same row twice must leave the same result.
+ *   and processing the same row twice must leave the same result. The only state a step may keep is a lookup cache
+ *   scoped to one batch; such a step also implements `CacheResettableImportStepInterface` and clears it there.
  */
 interface ImportStepInterface
 {
