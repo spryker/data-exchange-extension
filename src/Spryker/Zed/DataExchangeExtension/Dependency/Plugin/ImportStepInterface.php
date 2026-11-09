@@ -27,9 +27,11 @@ use Generated\Shared\Transfer\ImportStepResponseTransfer;
  *   publish events in its response instead, and the engine triggers them after the last row.
  * - There is no per-run setup or tear-down hook on a step. Use `ImportPreProcessorPluginInterface` and
  *   `ImportPostProcessorPluginInterface` for work that runs once per run.
- * - Steps must be stateless and idempotent across batches: no state from a previous batch or from another step,
- *   and processing the same row twice must leave the same result. The only state a step may keep is a lookup cache
- *   scoped to one batch; such a step also implements `CacheResettableImportStepInterface` and clears it there.
+ * - Steps must be stateless and idempotent: no state from a previous batch or from another step, and processing
+ *   the same row twice must leave the same result. The only state a step may keep is a lookup cache scoped to one
+ *   batch; such a step also implements `CacheResettableImportStepInterface` and clears it there. A run whose worker
+ *   stopped is claimed again and its file is imported again from the first row, so a step updates the data an
+ *   earlier attempt persisted instead of inserting it a second time.
  */
 interface ImportStepInterface
 {
@@ -37,6 +39,7 @@ interface ImportStepInterface
      * Specification:
      * - Processes a batch of rows for one import step.
      * - Returns a response containing validation errors and publish events.
+     * - Each error carries `csvRowNumber`, the key of the failing row in `$rows`.
      * - Receives an optional reverse map (system name → file header) for error messages.
      *
      * @api
