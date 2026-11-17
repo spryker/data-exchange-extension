@@ -24,7 +24,9 @@ use Generated\Shared\Transfer\ImportStepResponseTransfer;
  * - Every step receives every batch in full. A row that an earlier step rejected is still passed to the following
  *   steps, so a step validates before it persists and must not assume the row is valid.
  * - Entity events (`EventBehaviorConfig`) are disabled for the whole run. A step must not re-enable them; it reports
- *   publish events in its response instead, and the engine triggers them after the last row.
+ *   publish events in its response instead, and the engine triggers them once the batch has run through every step,
+ *   before the next batch is read. A step must not assume that rows of later batches exist when its events are
+ *   published, and an entity touched by several batches is published once per batch.
  * - There is no per-run setup or tear-down hook on a step. Use `ImportPreProcessorPluginInterface` and
  *   `ImportPostProcessorPluginInterface` for work that runs once per run.
  * - Steps must be stateless and idempotent: no state from a previous batch or from another step, and processing
