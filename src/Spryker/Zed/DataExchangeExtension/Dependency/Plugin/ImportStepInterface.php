@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Spryker\Zed\DataExchangeExtension\Dependency\Plugin;
 
+use Generated\Shared\Transfer\ImportStepRequestTransfer;
 use Generated\Shared\Transfer\ImportStepResponseTransfer;
 
 /**
@@ -21,8 +22,10 @@ use Generated\Shared\Transfer\ImportStepResponseTransfer;
  * Engine contract:
  * - The steps run in the order returned by `ImportSchemaPluginInterface::getImportSteps()`. A step that needs
  *   entities another step creates (e.g. the concrete product after the abstract product) must be registered after it.
- * - Every step receives every batch in full. A row that an earlier step rejected is still passed to the following
- *   steps, so a step validates before it persists and must not assume the row is valid.
+ * - Every step of a batch receives the same step request. A row that an earlier step rejected is still passed to the
+ *   following steps, so a step validates before it persists and must not assume the row is valid. A step that must
+ *   keep its rejected rows from the following steps removes them from the request (`setRows()`); the engine counts
+ *   the batch as read from the file, so a removed row is reported and counted as a failed line like any other.
  * - Entity events (`EventBehaviorConfig`) are disabled for the whole run. A step must not re-enable them; it reports
  *   publish events in its response instead, and the engine triggers them once the batch has run through every step,
  *   before the next batch is read. A step must not assume that rows of later batches exist when its events are
@@ -40,14 +43,13 @@ interface ImportStepInterface
     /**
      * Specification:
      * - Processes a batch of rows for one import step.
+     * - `ImportStepRequestTransfer.rows` is the batch indexed by CSV row number, `ImportStepRequestTransfer.importType`
+     *   the type of the import job being run, `ImportStepRequestTransfer.propertyNamesInFile` the reverse map
+     *   (system name → file header) for error messages.
      * - Returns a response containing validation errors and publish events.
-     * - Each error carries `csvRowNumber`, the key of the failing row in `$rows`.
-     * - Receives an optional reverse map (system name → file header) for error messages.
+     * - Each error carries `csvRowNumber`, the key of the failing row in `ImportStepRequestTransfer.rows`.
      *
      * @api
-     *
-     * @param array<int, array<string, string>> $rows Batch of rows indexed by row number
-     * @param array<string, string> $propertyNamesInFile System property name → original file column name
      */
-    public function executeBatch(array $rows, array $propertyNamesInFile = []): ImportStepResponseTransfer;
+    public function executeBatch(ImportStepRequestTransfer $importStepRequestTransfer): ImportStepResponseTransfer;
 }

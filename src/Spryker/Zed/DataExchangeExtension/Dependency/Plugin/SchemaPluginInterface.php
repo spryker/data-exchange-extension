@@ -32,6 +32,9 @@ interface SchemaPluginInterface
      * - Returns the column definitions for the file schema.
      * - Each entry maps a file column name pattern (placeholders in curly braces, e.g. 'name.{locale}')
      *   to a normalized system property name.
+     * - An entry with the optional key 'is_required' => true names a column (an exact name, no placeholder) every
+     *   import file must have. A file without it is rejected before any row is read.
+     * - 'is_required' is used by the header check only. It does not make a cell value required, the import steps validate the cell values.
      *
      * @api
      *

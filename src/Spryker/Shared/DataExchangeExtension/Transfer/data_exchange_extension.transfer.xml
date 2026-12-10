@@ -8,6 +8,50 @@
         <property name="status" type="string"/>
     </transfer>
 
+    <transfer name="ImportStepRequest" strict="true">
+        <property name="importType" type="string" description="Type of the import job being run, the key of its schema plugin."/>
+        <property name="rows" type="array" singular="row" description="Batch of rows indexed by CSV row number."/>
+        <property name="propertyNamesInFile" type="array" singular="propertyNameInFile" description="System property name to original file column name, for error messages."/>
+        <property name="importJobConfiguration" type="array" singular="importJobConfigurationValue" associative="true" description="Import job configuration values as {stepKey: {configurationKey: value}}."/>
+    </transfer>
+
+    <transfer name="ExportDataProviderRequest" strict="true">
+        <property name="columns" type="array" singular="column" description="Resolved column headers."/>
+        <property name="limit" type="int" description="Maximum number of rows of the batch."/>
+        <property name="cursor" type="int" description="Cursor value of the last row of the previous batch, 0 for the first batch."/>
+        <property name="importJobConfiguration" type="array" singular="importJobConfigurationValue" associative="true" description="Import job configuration values as {stepKey: {configurationKey: value}}."/>
+    </transfer>
+
+    <transfer name="ExportStepRequest" strict="true">
+        <property name="rows" type="array" singular="row" description="Flat list of export rows, column name to value."/>
+        <property name="columns" type="array" singular="column" description="Resolved column headers."/>
+        <property name="importJobConfiguration" type="array" singular="importJobConfigurationValue" associative="true" description="Import job configuration values as {stepKey: {configurationKey: value}}."/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfigurationCollection" strict="true">
+        <property name="stepKey" type="string" description="Step key unique within the import type, e.g. prices. Groups the step's configuration values and identifies its UI section."/>
+        <property name="stepName" type="string" description="Section title in the Back Office, e.g. Prices."/>
+        <property name="stepDescription" type="string" description="Optional section intro."/>
+        <property name="configurations" type="DataExchangeStepConfiguration[]" singular="configuration"/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfiguration" strict="true">
+        <property name="configurationKey" type="string" description="Key unique within the step, e.g. price_format."/>
+        <property name="configurationName" type="string" description="Field label, e.g. Price format."/>
+        <property name="configurationDescription" type="string" description="Optional help text between label and control."/>
+        <property name="configurationType" type="string" description="UI and validation type, one of ConfigurableDataExchangeStepInterface::SUPPORTED_CONFIGURATION_TYPES."/>
+        <property name="isConfigurationRequired" type="bool"/>
+        <property name="defaultConfigurationOption" type="DataExchangeStepConfigurationOption" description="UI preselection on the Back Office create form only; the facade never fills it in. Null = nothing preselected."/>
+        <property name="configurationOptions" type="DataExchangeStepConfigurationOption[]" singular="configurationOption"/>
+        <property name="optionsDataSourceUrl" type="string" description="For configurationType autocomplete: URL of a select2 suggest endpoint ({results: [{id, text}]}) the Back Office searches the value with."/>
+    </transfer>
+
+    <transfer name="DataExchangeStepConfigurationOption" strict="true">
+        <property name="value" type="string" description="Stored value, e.g. '.', ',' or 'none'."/>
+        <property name="label" type="string" description="e.g. Decimal point."/>
+        <property name="description" type="string" description="Optional, e.g. 1250.50."/>
+    </transfer>
+
     <transfer name="ImportStepResponse" strict="true">
         <property name="isSuccessful" type="bool"/>
         <property name="errors" type="ImportStepError[]" singular="error"/>
