@@ -43,11 +43,14 @@ interface ImportStepInterface
     /**
      * Specification:
      * - Processes a batch of rows for one import step.
-     * - `ImportStepRequestTransfer.rows` is the batch indexed by CSV row number, `ImportStepRequestTransfer.importType`
-     *   the type of the import job being run, `ImportStepRequestTransfer.propertyNamesInFile` the reverse map
-     *   (system name → file header) for error messages.
+     * - `ImportStepRequestTransfer.rows` is the batch indexed by data row number,
+     *   `ImportStepRequestTransfer.importType` the type of the import job being run,
+     *   `ImportStepRequestTransfer.propertyNamesInFile` the reverse map (system name → file header) for error messages.
+     * - The data row number counts the CSV records after the header row, blank records included. The first record after
+     *   the header is `1`. The header and the blank records before it are not counted.
      * - Returns a response containing validation errors and publish events.
-     * - Each error carries `csvRowNumber`, the key of the failing row in `ImportStepRequestTransfer.rows`.
+     * - Each error carries `csvRowNumber`, the data row number of the failing row
+     *   (its key in `ImportStepRequestTransfer.rows`).
      *
      * @api
      */
