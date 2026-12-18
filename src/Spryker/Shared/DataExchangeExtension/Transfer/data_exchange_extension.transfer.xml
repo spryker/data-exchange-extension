@@ -42,14 +42,16 @@
         <property name="configurationType" type="string" description="UI and validation type, one of ConfigurableDataExchangeStepInterface::SUPPORTED_CONFIGURATION_TYPES."/>
         <property name="isConfigurationRequired" type="bool"/>
         <property name="defaultConfigurationOption" type="DataExchangeStepConfigurationOption" description="UI preselection on the Back Office create form only; the facade never fills it in. Null = nothing preselected."/>
+        <property name="defaultConfigurationValues" type="string[]" singular="defaultConfigurationValue" description="For configurationType multiselect: values preselected on the Back Office create form only; the facade never fills them in. Empty = nothing preselected."/>
         <property name="configurationOptions" type="DataExchangeStepConfigurationOption[]" singular="configurationOption"/>
         <property name="optionsDataSourceUrl" type="string" description="For configurationType autocomplete: URL of a select2 suggest endpoint ({results: [{id, text}]}) the Back Office searches the value with."/>
     </transfer>
 
     <transfer name="DataExchangeStepConfigurationOption" strict="true">
-        <property name="value" type="string" description="Stored value, e.g. '.', ',' or 'none'."/>
+        <property name="value" type="string" description="Stored value, e.g. '.', ',' or 'none'; a multiselect configuration stores a list of them."/>
         <property name="label" type="string" description="e.g. Decimal point."/>
         <property name="description" type="string" description="Optional, e.g. 1250.50."/>
+        <property name="isDisabled" type="bool" description="Optional. A disabled multiselect option is shown selected and can't be cleared; it is not part of the stored value."/>
     </transfer>
 
     <transfer name="ImportStepResponse" strict="true">

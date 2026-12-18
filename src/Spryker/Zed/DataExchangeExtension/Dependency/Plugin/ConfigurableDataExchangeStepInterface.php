@@ -35,6 +35,15 @@ interface ConfigurableDataExchangeStepInterface
 
     /**
      * Specification:
+     * - Configuration type rendered as one checkbox per configuration option.
+     * - Its value is the list of the chosen option values.
+     *
+     * @api
+     */
+    public const string CONFIGURATION_TYPE_MULTISELECT = 'multiselect';
+
+    /**
+     * Specification:
      * - Configuration types a step can declare.
      *
      * @api
@@ -44,6 +53,7 @@ interface ConfigurableDataExchangeStepInterface
     public const array SUPPORTED_CONFIGURATION_TYPES = [
         self::CONFIGURATION_TYPE_RADIO,
         self::CONFIGURATION_TYPE_AUTOCOMPLETE,
+        self::CONFIGURATION_TYPE_MULTISELECT,
     ];
 
     /**
@@ -52,7 +62,8 @@ interface ConfigurableDataExchangeStepInterface
      * - Returned `stepKey` MUST be unique within the import type.
      * - Each returned `configurationKey` MUST be unique within the step.
      * - Each returned `configurationType` MUST be one of `SUPPORTED_CONFIGURATION_TYPES`.
-     * - A `CONFIGURATION_TYPE_RADIO` configuration MUST have at least one configuration option.
+     * - A `CONFIGURATION_TYPE_RADIO` or `CONFIGURATION_TYPE_MULTISELECT` configuration MUST have at least one configuration option.
+     * - A `CONFIGURATION_TYPE_MULTISELECT` configuration preselects `defaultConfigurationValues`, not `defaultConfigurationOption`.
      * - A `CONFIGURATION_TYPE_AUTOCOMPLETE` configuration MUST have an `optionsDataSourceUrl`.
      *
      * @api
